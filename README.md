@@ -1,5 +1,7 @@
 # Retail Data Engineering Challenge
 
+**Author:** Nathaniel Austen
+
 This repository contains my work on the Mindex Data Engineer / Data Architect challenge. The original challenge prompt is preserved in [CHALLENGE.md](./CHALLENGE.md).
 
 ## Architecture overview
