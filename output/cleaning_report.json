@@ -1,0 +1,36 @@
+{
+  "stores": {
+    "duplicate_store_key_groups": 1,
+    "store_rows_collapsed": 1,
+    "store_name_conflict_groups": 1,
+    "missing_region_rows": 2,
+    "invalid_zip_rows": 1
+  },
+  "products": {
+    "exact_duplicate_rows_removed": 1,
+    "missing_category_rows": 5,
+    "multiple_price_product_groups": 1,
+    "multiple_price_source_rows": 2,
+    "zero_price_products": 1,
+    "clean_product_rows": 30
+  },
+  "transactions": {
+    "mixed_date_format_rows": 20,
+    "invalid_transaction_date_rows_quarantined": 0,
+    "currency_formatted_amount_rows": 25,
+    "exact_duplicate_rows_removed": 15,
+    "amount_price_mismatch_rows_flagged": 20,
+    "guest_transactions_preserved": 40,
+    "return_transactions_preserved": 30,
+    "future_transaction_rows": 0,
+    "rejection_issue_counts": {
+      "exact_duplicate": 15,
+      "invalid_transaction_date": 0,
+      "zero_quantity": 5,
+      "orphan_store": 5,
+      "orphan_product": 3
+    },
+    "rejected_transaction_rows": 28,
+    "clean_transaction_rows": 477
+  }
+}

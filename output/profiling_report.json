@@ -1,0 +1,264 @@
+{
+  "transactions": {
+    "name": "transactions",
+    "row_count": 505,
+    "column_count": 8,
+    "duplicate_row_count": 15,
+    "columns": {
+      "transaction_id": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "transaction_date": {
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "date_stats": {
+          "min_date": "2026-03-05",
+          "max_date": "2026-06-27",
+          "future_date_count": 0
+        }
+      },
+      "store_id": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "product_id": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "customer_id": {
+        "null_count": 40,
+        "null_percentage": 7.92
+      },
+      "quantity": {
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "count": 505,
+          "min": -5.0,
+          "max": 5.0,
+          "mean": 2.62,
+          "zero_count": 5,
+          "negative_count": 30
+        }
+      },
+      "unit_price": {
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "count": 505,
+          "min": 10.53,
+          "max": 245.84,
+          "mean": 123.84,
+          "zero_count": 0,
+          "negative_count": 0
+        }
+      },
+      "total_amount": {
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "count": 505,
+          "min": -1211.8,
+          "max": 1229.2,
+          "mean": 326.97,
+          "zero_count": 5,
+          "negative_count": 30
+        }
+      }
+    },
+    "key_integrity": {
+      "key_columns": [
+        "transaction_id"
+      ],
+      "null_key_row_count": 0,
+      "duplicate_key_group_count": 15,
+      "rows_in_duplicate_key_groups": 30,
+      "duplicate_keys": [
+        {
+          "key": {
+            "transaction_id": "TXN10051"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10052"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10053"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10054"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10055"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10056"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10057"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10058"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10059"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10060"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10061"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10062"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10063"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10064"
+          },
+          "row_count": 2
+        },
+        {
+          "key": {
+            "transaction_id": "TXN10065"
+          },
+          "row_count": 2
+        }
+      ]
+    }
+  },
+  "stores": {
+    "name": "stores",
+    "row_count": 16,
+    "column_count": 7,
+    "duplicate_row_count": 0,
+    "columns": {
+      "store_id": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "store_name": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "city": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "state": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "zip_code": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "region": {
+        "null_count": 2,
+        "null_percentage": 12.5
+      },
+      "opened_date": {
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "date_stats": {
+          "min_date": "2006-01-22",
+          "max_date": "2020-01-15",
+          "future_date_count": 0
+        }
+      }
+    },
+    "key_integrity": {
+      "key_columns": [
+        "store_id"
+      ],
+      "null_key_row_count": 0,
+      "duplicate_key_group_count": 1,
+      "rows_in_duplicate_key_groups": 2,
+      "duplicate_keys": [
+        {
+          "key": {
+            "store_id": "S007"
+          },
+          "row_count": 2
+        }
+      ]
+    }
+  },
+  "products": {
+    "name": "products",
+    "row_count": 32,
+    "column_count": 5,
+    "duplicate_row_count": 1,
+    "columns": {
+      "product_id": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "product_name": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      },
+      "category": {
+        "null_count": 5,
+        "null_percentage": 15.62
+      },
+      "unit_price": {
+        "null_count": 0,
+        "null_percentage": 0.0,
+        "numeric_stats": {
+          "count": 32,
+          "min": 0.0,
+          "max": 245.84,
+          "mean": 119.17,
+          "zero_count": 1,
+          "negative_count": 0
+        }
+      },
+      "supplier_id": {
+        "null_count": 0,
+        "null_percentage": 0.0
+      }
+    }
+  }
+}
