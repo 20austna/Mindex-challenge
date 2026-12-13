@@ -233,7 +233,6 @@ def clean_transactions(
         raise ValueError("transactions contains inconsistent return quantity and amount signs")
     source["is_return"] = negative_quantity
 
-    reasons = pd.Series(pd.NA, index=source.index, dtype="string")
     rejection_rules = (
         ("exact_duplicate", exact_duplicate),
         ("invalid_transaction_date", invalid_date),
@@ -241,13 +240,28 @@ def clean_transactions(
         ("orphan_store", orphan_store),
         ("orphan_product", orphan_product),
     )
-    for reason, mask in rejection_rules:
-        select = reasons.isna() & mask
-        reasons.loc[select] = reason
+    row_reasons = pd.Series(
+        [
+            [
+                reason
+                for reason, mask in rejection_rules
+                if bool(mask.iloc[position])
+            ]
+            for position in range(len(source))
+        ],
+        index=source.index,
+        dtype="object",
+    )
+    primary_reason = row_reasons.map(
+        lambda reasons: reasons[0] if reasons else pd.NA
+    ).astype("string")
 
-    rejected_mask = reasons.notna()
+    rejected_mask = primary_reason.notna()
     rejected = source.loc[rejected_mask].copy()
-    rejected["rejection_reason"] = reasons.loc[rejected_mask]
+    rejected["rejection_reason"] = primary_reason.loc[rejected_mask]
+    rejected["rejection_reasons"] = row_reasons.loc[rejected_mask].map(
+        lambda reasons: json.dumps(reasons, separators=(",", ":"))
+    )
     cleaned = (
         source.loc[~rejected_mask]
         .drop(columns=["transaction_date_raw"])
@@ -267,24 +281,26 @@ def clean_transactions(
     if not cleaned["product_id"].isin(products["product_id"]).all():
         raise ValueError("cleaned transactions contains an unknown product_id")
 
-    rejected_counts = {
-        reason: int(rejected["rejection_reason"].eq(reason).sum())
+    rejection_issue_counts = {
+        reason: int(sum(reason in reasons for reasons in row_reasons))
         for reason, _ in rejection_rules
     }
     issue_counts: dict[str, Any] = {
         "mixed_date_format_rows": int((~iso_date_mask & ~invalid_date).sum()),
-        "invalid_transaction_date_rows_quarantined": rejected_counts[
+        "invalid_transaction_date_rows_quarantined": rejection_issue_counts[
             "invalid_transaction_date"
         ],
         "currency_formatted_amount_rows": int(currency_formatted.sum()),
-        "exact_duplicate_rows_removed": rejected_counts["exact_duplicate"],
+        "exact_duplicate_rows_removed": rejection_issue_counts["exact_duplicate"],
         "amount_price_mismatch_rows_flagged": int(source["has_amount_price_mismatch"].sum()),
         "guest_transactions_preserved": int(cleaned["customer_id"].isna().sum()),
         "return_transactions_preserved": int(cleaned["is_return"].sum()),
         "future_transaction_rows": int(
-            (parsed_dates.dt.date > date.today()).sum()
+            (
+                parsed_dates.loc[parsed_dates.notna()].dt.date > date.today()
+            ).sum()
         ),
-        "rejected_rows_by_reason": rejected_counts,
+        "rejection_issue_counts": rejection_issue_counts,
         "rejected_transaction_rows": len(rejected),
         "clean_transaction_rows": len(cleaned),
     }

@@ -57,9 +57,9 @@ python -m pytest tests/
 
 ## Part 2 — Data Cleaning
 
-The cleaning pipeline is implemented in `scripts/clean_data.py`. It leaves `data/raw/` unchanged, writes validated datasets to `output/cleaned/`, quarantines excluded transaction rows in `rejected_transactions.csv` with a reason, and records issue counts in `output/cleaning_report.json`.
+The cleaning pipeline is implemented in `scripts/clean_data.py`. It leaves `data/raw/` unchanged, writes validated datasets to `output/cleaned/`, quarantines excluded transaction rows in `rejected_transactions.csv`, and records issue counts in `output/cleaning_report.json`. Each quarantined row has a primary `rejection_reason` and a JSON `rejection_reasons` list containing every applicable rejection reason.
 
-The cleaned data contains 15 stores, 30 products, and 477 transactions. Another 28 transaction rows are quarantined: 15 exact duplicate copies, 5 zero-quantity rows, 5 rows with unknown stores, and 3 rows with unknown products.
+The cleaned data contains 15 stores, 30 products, and 477 transactions. Another 28 unique transaction rows are quarantined: 15 exact duplicate copies, 5 zero-quantity rows, 5 rows with unknown stores, and 3 rows with unknown products. The cleaning report records unique quarantined rows separately from per-reason issue counts; a row with multiple issues contributes to each applicable reason count, so those counts can overlap.
 
 ### Data quality findings and decisions
 
@@ -156,8 +156,12 @@ python -m pytest tests/
 
 The current pipeline is a local, full-refresh workflow. In production, I would orchestrate the stages with explicit dependencies (profile and clean before loading; analytics after a successful load), configured retries, and environment-specific settings. Incremental loading would use durable source watermarks and idempotent writes, with a backfill path for late-arriving data. Type 2 history for store and product attributes would require reliable source change timestamps or effective dates, which these extracts do not provide.
 
-Observability would include a run ID, source and loaded row counts, rejected-row counts by reason, data freshness, and integrity-check results. Structured logs and alerts would surface failed runs, unexpected quality changes, and stale data.
+Observability would include a run ID, source and loaded row counts, the unique rejected-row count, per-reason issue counts, data freshness, and integrity-check results. Because one row can have multiple rejection reasons, per-reason issue counts can overlap and may sum to more than the unique rejected-row count. Structured logs and alerts would surface failed runs, unexpected quality changes, and stale data.
 
 ### What I would do differently with more time
 
-I would first confirm the business meaning of `total_amount` (for example, whether it includes tax) and the transaction grain with the source owner. Then I would add automated data contracts for those assumptions, test failure recovery and incremental/backfill behavior, and implement historical dimensions only after obtaining trustworthy change metadata.
+- **Confirm business definitions with the source owner.** Currently, we assume each `transaction_id` represents one transaction with a single product, treat the source `total_amount` as revenue without knowing whether it includes discounts, tax, or shipping, and retain return rows without linking them to original sales. These are working assumptions rather than confirmed source definitions. With more time, I would verify the transaction grain, what `total_amount` includes, and whether returns can be linked to their original sales, since the answers could change the fact grain and the meaning of revenue, average order value, and return metrics.
+- **Formalize source expectations as data contracts.** Define expected columns and types, key uniqueness, whole-number quantity and currency-precision rules, and valid store/product references. Report clearly whether unexpected rows are loaded, quarantined, or cause the run to fail instead of silently accepting source changes.
+- **Make reruns and recovery safe.** Replace the current full refresh with incremental loading based on a reliable source watermark, idempotent writes, and run metadata. Add retry and backfill support for failed runs, late-arriving records, and source corrections.
+- **Preserve dimension history when the source supports it.** Use Type 2 history for store and product changes, with effective dates, only after reliable change timestamps or effective dates are available. The current extracts do not provide enough information to claim when an attribute changed.
+- **Improve operational visibility.** Record run IDs, source and loaded row counts, rejected rows by reason, data freshness, and integrity-check results. Add structured logs and alerts for failed runs, stale data, and unexpected quality changes.

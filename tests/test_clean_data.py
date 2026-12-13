@@ -105,6 +105,41 @@ def test_clean_transactions_quarantines_invalid_date_and_continues() -> None:
     assert issues["invalid_transaction_date_rows_quarantined"] == 1
 
 
+def test_clean_transactions_records_all_rejection_reasons_for_a_row() -> None:
+    transaction = {
+        "transaction_id": "TX1",
+        "transaction_date": "not-a-date",
+        "store_id": "MISSING_STORE",
+        "product_id": "MISSING_PRODUCT",
+        "customer_id": "C1",
+        "quantity": 0,
+        "unit_price": 5.0,
+        "total_amount": "0.00",
+    }
+
+    cleaned, rejected, issues = clean_transactions(
+        pd.DataFrame([transaction]),
+        pd.DataFrame({"store_id": ["S1"]}),
+        pd.DataFrame({"product_id": ["P1"]}),
+    )
+
+    assert cleaned.empty
+    assert rejected.loc[0, "rejection_reason"] == "invalid_transaction_date"
+    assert rejected.loc[0, "rejection_reasons"] == (
+        '["invalid_transaction_date","zero_quantity",'
+        '"orphan_store","orphan_product"]'
+    )
+    assert issues["rejected_transaction_rows"] == 1
+    assert issues["rejection_issue_counts"] == {
+        "exact_duplicate": 0,
+        "invalid_transaction_date": 1,
+        "zero_quantity": 1,
+        "orphan_store": 1,
+        "orphan_product": 1,
+    }
+    assert sum(issues["rejection_issue_counts"].values()) == 4
+
+
 def test_clean_transactions_rejects_fractional_quantity() -> None:
     transaction = {
         "transaction_id": "TX1",
